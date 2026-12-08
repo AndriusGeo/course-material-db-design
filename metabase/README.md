@@ -40,13 +40,17 @@ Metabase nemoka atvaizduoti PostGIS `geometry` stulpelio. Žemėlapiui reikia dv
 Pavyzdys (vykdyti pgAdmin):
 
 ```sql
-CREATE OR REPLACE VIEW v_sklypai_centroidai AS
-SELECT
-    id,
-    kadastrinis_nr,
-    ST_Y(ST_Transform(ST_Centroid(geom), 4326)) AS lat,
-    ST_X(ST_Transform(ST_Centroid(geom), 4326)) AS lon
-FROM sklypai;
+create or replace view sklypai_centroid as
+select
+	s.id,
+	s.kadastrinis_nr,
+	kp.reiksme as paskirtis,
+	ks.reiksme as statusas,
+	st_y(st_transform(st_pointonsurface(s.geom), 4326)) as lat,
+	st_x(st_transform(st_pointonsurface(s.geom), 4326)) as lon
+from sklypai s
+left join klasifikatoriai_paskirtys kp on s.paskirties_id = kp.id
+left join klasifikatoriai_statusai ks on s.statuso_id = ks.id;
 ```
 
 ### 2.2. Naujo view'o atsiradimas Metabase
